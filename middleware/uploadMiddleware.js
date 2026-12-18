@@ -1,67 +1,62 @@
 // import multer from "multer";
 // import path from "path";
 
-// // Create uploads folder if not exists
-// import fs from "fs";
-// const dir = "./uploads";
-// if (!fs.existsSync(dir)) fs.mkdirSync(dir);
-
 // const storage = multer.diskStorage({
 //   destination(req, file, cb) {
 //     cb(null, "uploads/");
 //   },
 //   filename(req, file, cb) {
-//     cb(
-//       null,
-//       `${file.fieldname}-${Date.now()}${path.extname(file.originalname)}`
-//     );
-//   },
+//     cb(null, `${Date.now()}-${file.originalname}`);
+//   }
 // });
 
-// const fileFilter = (req, file, cb) => {
-//   // accept image or pdf only
-//   const filetypes = /jpeg|jpg|png|gif|pdf/;
-//   const extname = filetypes.test(
-//     path.extname(file.originalname).toLowerCase()
-//   );
+// function checkFileType(file, cb) {
+//   const filetypes = /jpg|jpeg|png|pdf/;
+//   const extname = filetypes.test(path.extname(file.originalname).toLowerCase());
 //   const mimetype = filetypes.test(file.mimetype);
 
 //   if (extname && mimetype) {
-//     return cb(null, true);
+//     cb(null, true);
 //   } else {
-//     cb("Only images and pdf allowed!");
+//     cb("Images or PDFs only!");
 //   }
-// };
+// }
 
-// export const upload = multer({ storage, fileFilter });
+// export const upload = multer({
+//   storage,
+//   fileFilter: function (req, file, cb) {
+//     checkFileType(file, cb);
+//   }
+// });
+
+
 
 import multer from "multer";
-import path from "path";
 
-const storage = multer.diskStorage({
-  destination(req, file, cb) {
-    cb(null, "uploads/");
-  },
-  filename(req, file, cb) {
-    cb(null, `${Date.now()}-${file.originalname}`);
-  }
-});
+const storage = multer.memoryStorage();
 
-function checkFileType(file, cb) {
-  const filetypes = /jpg|jpeg|png|pdf/;
-  const extname = filetypes.test(path.extname(file.originalname).toLowerCase());
-  const mimetype = filetypes.test(file.mimetype);
-
-  if (extname && mimetype) {
-    cb(null, true);
-  } else {
-    cb("Images or PDFs only!");
-  }
-}
+const allowedMimeTypes = [
+  "image/jpeg",
+  "image/png",
+  "application/pdf",
+];
 
 export const upload = multer({
   storage,
-  fileFilter: function (req, file, cb) {
-    checkFileType(file, cb);
-  }
+
+  limits: {
+    fileSize: 25 * 1024 * 1024, // 25 MB
+    files: 2,
+  },
+
+  fileFilter: (req, file, cb) => {
+    if (!allowedMimeTypes.includes(file.mimetype)) {
+      return cb(
+        new Error("Only JPG, PNG, and PDF files are allowed!")
+      );
+    }
+
+    cb(null, true);
+  },
 });
+
