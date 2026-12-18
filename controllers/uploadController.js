@@ -1,3 +1,10 @@
+<<<<<<< HEAD
+=======
+import Upload from "../models/Upload.js";
+import fs from "fs";
+import path from "path";
+const BASE_URL = process.env.BASE_URL || "http://localhost:5000";
+>>>>>>> 124835e2713683f4e9f5713b91ff4b8d25c27166
 
 import Upload from "../models/Upload.js";
 import {
